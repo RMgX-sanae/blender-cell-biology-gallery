@@ -204,7 +204,7 @@ async function showModel(id, w, current, signal) {
     solo.setAttribute('aria-pressed','false'); solo.textContent=w.soloLabel;
   }
   try {
-    const {createViewer} = await import('./viewer.bundle.js?v=3');
+    const {createViewer} = await import('./viewer.bundle.js?v=4');
     if (signal.aborted) return;
     const api = await createViewer(stage, id, w, signal, syncSelection);
     if (signal.aborted || current!==revision) { api?.destroy(); return; }
@@ -332,7 +332,7 @@ function stillHall(id){
 }
 (async()=>{
   try{
-    const {createHall}=await import('./viewer.bundle.js?v=3');
+    const {createHall}=await import('./viewer.bundle.js?v=4');
     hallApi=await createHall(hallHost,cabinets,{
       motion:motionOn,covered:()=>workDialog.open||aboutDialog.open,
       progress:value=>{fillBar.style.transform='scaleX('+value+')';},

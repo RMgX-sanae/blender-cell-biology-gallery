@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {AnimationMixer,Box3,LoopOnce,Quaternion,Vector3} from 'three';
+import {AnimationMixer,Box3,LoopOnce,Quaternion,Raycaster,Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {railTop,railZ,rimHeight,trayDrop,wallFront} from '../../hall-fixtures.js';
+import {makeCarriage,railTop,railZ,rimHeight,trayDrop,wallFront} from '../../hall-fixtures.js';
+
+// The visible lid must be the only top face, including at the exposed edges around the arm.
+const carriage=makeCarriage(),ray=new Raycaster(new Vector3(),new Vector3(0,-1,0));
+carriage.updateMatrixWorld(true);
+for(const x of [-.98,-.36,.71,.98])for(const z of [-.93,.17,.86]){
+  ray.ray.origin.set(x,railTop+.1,z);
+  const hits=ray.intersectObject(carriage,true);
+  assert.ok(Math.abs(hits[0].point.y-railTop)<1e-5,'carriage lid is off the mounting plane');
+  const topFaces=hits.filter(h=>railTop-h.point.y<1e-4);
+  assert.equal(new Set(topFaces.map(h=>h.object.material)).size,1,'carriage lid and base have coincident visible faces');
+}
 
 const data=await readFile(new URL('../../docs/assets/hall/foundry-a6.glb',import.meta.url));
 const spec=JSON.parse(await readFile(new URL('./calibration.json',import.meta.url)));

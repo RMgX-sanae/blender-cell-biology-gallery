@@ -157,14 +157,15 @@ export function architecture(scene,deck){
 }
 export function makeCarriage(){
   const c=new T.Group();
+  const mount=.46,lidThickness=.03,bodyHeight=.098;
   for(const x of [-.79,.79])for(const z of [-.69,.69]){
     box(c,x,.33,z,.46,.17,.27,graphite,.026);
     box(c,x,.35,z,.32,.09,.30,silver,.015);
   }
-  box(c,0,.396,0,2.19,.128,2.28,darkBlue,.048);
-  box(c,0,.445,0,2.13,.03,2.22,silver,.012);
+  box(c,0,mount-lidThickness-bodyHeight/2,0,2.19,bodyHeight,2.28,darkBlue,.038);
+  box(c,0,mount-lidThickness/2,0,2.13,lidThickness,2.22,silver,.012);
   for(const x of [-.96,.96])for(const z of [-1,1])cylinder(c,x,.467,z,.046,.025,chrome,12);
-  batch(c);c.children.forEach(o=>o.position.y+=railTop-.46);return c;
+  batch(c);c.children.forEach(o=>o.position.y+=railTop-mount);return c;
 }
 export function buildCase(scene,info,tcp,onStand=false) {
   const x=tcp.x,z=tcp.z,deck=tcp.y-trayDrop;
