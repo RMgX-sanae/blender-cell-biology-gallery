@@ -62,7 +62,7 @@ let viewer = null;
 let loading = null;
 let revision = 0;
 
-const motionButton = $('#motion-toggle');
+const motionButtons = document.querySelectorAll('[data-motion-control]');
 const html = document.documentElement;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let motionPreference = true;
@@ -79,10 +79,12 @@ function scheduleIdle() {
 function updateMotion() {
   const enabled = motionOn();
   html.dataset.motion = enabled ? 'on' : 'off';
-  motionButton.setAttribute('aria-pressed',String(enabled));
-  motionButton.disabled = reduceMotion.matches;
-  const label = reduceMotion.matches ? '已按系统偏好减少动效' : enabled ? '暂停几何动效' : '开启几何动效';
-  motionButton.setAttribute('aria-label',label); motionButton.title=label;
+  for(const button of motionButtons){
+    button.setAttribute('aria-pressed',String(enabled));
+    button.disabled=reduceMotion.matches;
+    const label=reduceMotion.matches?'已按系统偏好减少动效':enabled?'关闭动效':'开启动效';
+    button.setAttribute('aria-label',label);button.title=label;
+  }
   scheduleIdle();
 }
 function cue(element, name, duration) {
@@ -93,11 +95,11 @@ function cue(element, name, duration) {
   element.classList.add(name);
   cueTimers.set(element,setTimeout(()=>element.classList.remove(name),duration));
 }
-motionButton.addEventListener('click',()=>{
+motionButtons.forEach(button=>button.addEventListener('click',()=>{
   motionPreference=!motionPreference;
   try {localStorage.setItem('microforma-motion',motionPreference?'on':'off');} catch {}
   updateMotion();
-});
+}));
 reduceMotion.addEventListener('change',updateMotion);
 document.addEventListener('pointerdown',()=>{keyboardInput=false;scheduleIdle();},{passive:true});
 document.addEventListener('pointermove',()=>{
@@ -142,7 +144,7 @@ function renderCatalog(filter = 'all') {
     button.type = 'button'; button.className = 'work-card'; button.dataset.id = id;
     button.setAttribute('aria-label', '打开' + w.title + '，' + type.name);
     button.innerHTML = '<span class="card-image"><img loading="lazy" decoding="async" src="' + plate(w.cover) + '" alt="' + w.alt + '"></span><span class="card-row"><span class="card-title">' + w.title + '</span><span class="card-type">' + icon(type.icon) + (w.duration || type.name) + '</span></span>';
-    button.addEventListener('click', () => openWork(id));
+    button.addEventListener('click', () => visitCabinet(id,true));
     return button;
   }));
   $('#filter-status').textContent = '显示 ' + ids.length + ' 件作品';
@@ -202,7 +204,7 @@ async function showModel(id, w, current, signal) {
     solo.setAttribute('aria-pressed','false'); solo.textContent=w.soloLabel;
   }
   try {
-    const {createViewer} = await import('./viewer.bundle.js');
+    const {createViewer} = await import('./viewer.bundle.js?v=3');
     if (signal.aborted) return;
     const api = await createViewer(stage, id, w, signal, syncSelection);
     if (signal.aborted || current!==revision) { api?.destroy(); return; }
@@ -216,7 +218,7 @@ async function showModel(id, w, current, signal) {
     signal.addEventListener('abort',stopSpread,{once:true});
     function setSpread(value) {
       const percent=Math.round(value);
-      slider.value=percent; $('#amount').value=percent+'%';
+      slider.value=percent; $('#amount').value=percent+'%';toggle.dataset.expanded=String(percent>0);
       toggle.textContent=percent===100 || destination===100?'重新合拢':'展开全部';
       api.setExplosion(value/100);
     }
@@ -277,3 +279,68 @@ for(const dialog of [workDialog,aboutDialog]){
   });
 }
 workDialog.addEventListener('close',()=>{if(!workDialog.open)endWork();});
+
+const hallSection=$('#hall'), posterSection=$('#feature-posters'), hallHost=$('#hall-stage');
+const hallOrder=['hemocyanin','bench','axoneme','antenna','vatpase','arp23'];
+const cabinets=hallOrder.map((id,index)=>({...works[id],id,number:String(index+1).padStart(2,'0')}));
+const caseButtons=new Map();
+let hallApi, hallMode='loading', pendingVisit=null, displayed=null;
+const statusLine=$('#hall-status'), fillBar=$('.hall-progress i');
+function hallState({stage,id,text,ratio=0,displayed:seated,busy:moving,queued}){
+  displayed=seated;hallHost.dataset.phase=stage;
+  hallSection.classList.toggle('is-moving',moving);
+  statusLine.textContent=moving?text+' · '+works[id].title:seated?text:'点击墙上的抽屉，机械臂会把展品送到对面的观看台。';
+  $('#hall-skip').hidden=!moving||!queued;$('#hall-return').hidden=moving||!seated;$('#hall-review').hidden=moving||!seated;
+  fillBar.style.transform='scaleX('+ratio+')';
+  for(const [key,button] of caseButtons)button.setAttribute('aria-pressed',String(key===(queued||seated)));
+}
+function selectHall(show){
+  hallSection.hidden=!show;posterSection.hidden=show;
+  if(show)hallApi?.resize();
+  scheduleIdle();
+}
+function visitCabinet(id,fromCatalog=false){
+  selectHall(true);
+  if(fromCatalog)hallSection.scrollIntoView({block:'start',behavior:'instant'});
+  if(hallMode==='still'){openWork(id);return;}
+  if(hallApi){hallApi.request(id,keyboardInput);return;}
+  pendingVisit=id;statusLine.textContent='正在准备'+works[id].title+'的展柜…';
+  for(const [key,button] of caseButtons)button.setAttribute('aria-pressed',String(key===id));
+}
+for(const work of cabinets){
+  const b=document.createElement('button');b.type='button';b.className='cabinet-key';b.dataset.cabinet=work.id;
+  b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',work.number+'号展柜，'+work.title);
+  b.innerHTML='<span class="case-number">'+work.number+'</span><span>'+work.title+'</span><span class="key-arrow" aria-hidden="true">↗</span>';
+  b.addEventListener('click',()=>visitCabinet(work.id));
+  b.addEventListener('focus',()=>hallApi?.focus(work.id));b.addEventListener('blur',()=>hallApi?.focus(null));
+  $('#cabinet-select').append(b);caseButtons.set(work.id,b);
+}
+$('#show-posters').addEventListener('click',()=>{selectHall(false);$('#show-hall').focus({preventScroll:true});cue($('.hero-layout'),'feature-change',745);});
+$('#show-hall').addEventListener('click',()=>{selectHall(true);$('#show-posters').focus({preventScroll:true});});
+$('#hall-overview').addEventListener('click',e=>{
+  const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.lastElementChild.textContent=on?'工作视角':'全厅视角';hallApi?.overview(on,keyboardInput);
+});
+$('#hall-skip').addEventListener('click',()=>hallApi?.finish());
+$('#hall-review').addEventListener('click',()=>{if(displayed)openWork(displayed);});
+$('#hall-return').addEventListener('click',()=>hallApi?.request(null,keyboardInput));
+function stillHall(id){
+  hallMode='still';hallApi=null;hallHost.dataset.ready='still';$('#hall-overview').disabled=true;
+  hallSection.classList.remove('is-moving');
+  statusLine.textContent='当前设备显示展厅静帧。选择展柜可直接观看。';
+  for(const key of ['#hall-skip','#hall-return','#hall-review'])$(key).hidden=true;
+  if(id)openWork(id);
+}
+(async()=>{
+  try{
+    const {createHall}=await import('./viewer.bundle.js?v=3');
+    hallApi=await createHall(hallHost,cabinets,{
+      motion:motionOn,covered:()=>workDialog.open||aboutDialog.open,
+      progress:value=>{fillBar.style.transform='scaleX('+value+')';},
+      status:hallState,inspect:openWork,failed:stillHall,
+      queued:id=>{if(id)statusLine.textContent='下一件 · '+works[id].title;for(const [key,b] of caseButtons)b.setAttribute('aria-pressed',String(key===id));}
+    });
+    hallMode='live';hallHost.dataset.ready='live';$('#hall-overview').disabled=false;
+    hallState({stage:'ready'});
+    if(pendingVisit){hallApi.request(pendingVisit,keyboardInput);pendingVisit=null;}
+  }catch(error){console.warn('空间展厅暂不可用',error);stillHall(pendingVisit);}
+})();

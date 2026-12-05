@@ -235,3 +235,5 @@ export async function createViewer(stage, id, work, signal, onPick) {
     throw error;
   }
 }
+
+export { createHall } from './hall.js';
