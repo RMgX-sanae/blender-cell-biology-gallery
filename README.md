@@ -1,10 +1,10 @@
 # 微形 Microforma
 
-[打开互动展厅](https://rmgx-sanae.github.io/blender-cell-biology-gallery/)　[获取 Blender Cell Biology skill](https://github.com/RMgX-sanae/blender-cell-biology)
+[打开结构展厅](https://rmgx-sanae.github.io/blender-cell-biology-gallery/)　[获取 Blender Cell Biology skill](https://github.com/RMgX-sanae/blender-cell-biology)
 
 六件 Blender Cell Biology 作品收在后墙的独立抽屉里。点选柜位，蓝色 Foundry A6 会沿导轨到位，夹住托架，转向观众侧的观看台。可以拆解两套模型、翻看两组结构图集，也可以播放两段机制短片。
 
-[![微形互动展厅预览](docs/assets/exhibition.jpg)](https://rmgx-sanae.github.io/blender-cell-biology-gallery/)
+[![微形结构展厅预览](docs/assets/exhibition.jpg)](https://rmgx-sanae.github.io/blender-cell-biology-gallery/)
 
 ## 本地观看
 

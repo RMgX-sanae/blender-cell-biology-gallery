@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f1f4fd">
-  <title>微形 Microforma | Blender Cell Biology 互动作品展</title>
+  <title>微形 Microforma | Blender Cell Biology 结构展厅</title>
   <meta name="description" content="点击六个实体展柜，蓝色 Foundry A6 机械臂沿导轨取出 Blender Cell Biology 的模型、图集和机制短片。">
-  <meta property="og:title" content="微形 Microforma | Blender Cell Biology">
+  <meta property="og:title" content="微形 Microforma | Blender Cell Biology 结构展厅">
   <meta property="og:description" content="从展柜取出细胞建模作品，在观看台拆解模型或播放机制短片。">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://rmgx-sanae.github.io/blender-cell-biology-gallery/assets/exhibition.jpg">
+  <meta property="og:image" content="https://rmgx-sanae.github.io/blender-cell-biology-gallery/assets/exhibition.jpg?v=5">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="导轨上的蓝色 Foundry A6 机械臂、墙上六格抽屉和观众侧观看台">
@@ -18,7 +18,7 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="image" media="(min-width:731px)" href="assets/hall/room.webp?v=4">
   <link rel="preload" as="image" media="(max-width:730px)" href="assets/hall/room-mobile.webp?v=4">
-  <link rel="stylesheet" href="gallery.css?v=3">
+  <link rel="stylesheet" href="gallery.css?v=5">
   <script defer src="gallery.js?v=4"></script>
 </head>
 <body id="top">
@@ -36,7 +36,7 @@
   <main>
     <section class="rail-hall" id="hall" aria-labelledby="hall-title">
       <div class="hall-heading wrap">
-        <div><h1 id="hall-title">轨道展厅</h1><span class="hall-subtitle" lang="en">Blender Cell Biology</span></div>
+        <div><h1 id="hall-title">结构展厅</h1><span class="hall-subtitle" lang="en">Blender Cell Biology</span></div>
         <button class="poster-switch" id="show-posters" type="button">精选展签<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></button>
       </div>
       <div class="hall-stage" id="hall-stage" data-ready="loading">
@@ -62,7 +62,7 @@
 
     <section class="hero" id="feature-posters" hidden aria-label="精选展品" aria-roledescription="轮播">
       <div class="hero-layout wrap" data-feature="hemocyanin">
-        <button type="button" class="poster-switch poster-back" id="show-hall"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-left"></use></svg>轨道展厅</button>
+        <button type="button" class="poster-switch poster-back" id="show-hall"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-left"></use></svg>结构展厅</button>
         <div class="hero-copy">
           <div class="feature-kicker"><span class="kicker-rule"></span><span lang="en">Blender Cell Biology</span> Skill 作品展<span class="kicker-slash">/</span><span id="feature-kind">分子装配</span></div>
           <h1 id="feature-title">血蓝蛋白</h1>
@@ -137,7 +137,7 @@
     </section>
     <section class="project-invite" aria-labelledby="project-title"><div class="invite-layout wrap">
       <div class="invite-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="invite-copy"><h2 id="project-title">用这个 Skill 建模</h2><p>在 GitHub 查看建模脚本、结构来源和 Blender 制作流程。</p></div>
+      <div class="invite-copy"><h2 id="project-title"><a href="https://github.com/RMgX-sanae/blender-cell-biology" target="_blank" rel="noopener noreferrer">查看skill仓库</a></h2><p>在 GitHub 查看建模脚本、结构来源和 Blender 制作流程。</p></div>
       <a class="invite-link" href="https://github.com/RMgX-sanae/blender-cell-biology#使用" target="_blank" rel="noopener noreferrer">查看使用说明<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a>
     </div></section>
   </main>
@@ -154,7 +154,7 @@
   <dialog id="about-dialog" class="sheet about" aria-labelledby="about-title">
     <div class="sheet-inner">
       <header class="sheet-head"><img class="about-mark" src="assets/mark.svg" height="48" width="48" alt=""><button type="button" class="circle-control close-sheet" aria-label="关闭关于展厅"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg></button></header>
-      <h2 id="about-title">关于微形</h2><p class="about-intro">微形把 Blender Cell Biology skill 制作的六件作品放进了一座轨道展厅。</p>
+      <h2 id="about-title">关于微形</h2><p class="about-intro">微形把 Blender Cell Biology skill 制作的六件作品放进了一座结构展厅。</p>
       <p>分子模型沿用公开结构中的亚基位置。你可以转动整套装配，也可以移开遮挡，单独观察一个亚基。超净工作台则从整机展开到七个部件组。</p>
       <p>展厅沿用 Foundry A6 的六轴机械臂和对向夹爪。它夹住托架的金属柱，把展品送到观看台。每件作品都附有建模依据。模型的拆解间距和机制短片的节奏用于讲解结构与过程。</p>
       <a class="text-link" href="#catalog" id="about-catalog">浏览展品目录<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a>
